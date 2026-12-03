@@ -1,0 +1,2084 @@
+<!DOCTYPE html><html lang="id"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ruang Draw · Generator tiket</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f4f6f0;
+  --paper: #fffefa;
+  --surface-muted: #edf2ea;
+  --surface-subtle: #f7f9f4;
+  --forest: #112f28;
+  --forest-mid: #19453a;
+  --accent: #145c4b;
+  --accent-hover: #0e4739;
+  --mint: #dcf0e4;
+  --mint-line: #b4d7c2;
+  --lime: #c9eb8b;
+  --ink: #132621;
+  --soft: #4b6159;
+  --muted: #62776f;
+  --line: #d4dfd8;
+  --line-strong: #b0c3b7;
+  --err-ink: #86261b;
+  --err-bg: #fdf0ec;
+  --err-line: #e6b8ae;
+  --ok-ink: #124738;
+  --ok-bg: #e5f3ea;
+  --ok-line: #b3d8c0;
+  --focus: #c97a16;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --shadow-card: 0 1px 2px rgba(17, 47, 40, 0.04), 0 8px 24px rgba(17, 47, 40, 0.04);
+  --shadow-chip: inset 0 -1px 0 rgba(19, 89, 72, 0.14), 0 1px 2px rgba(19, 89, 72, 0.06);
+  --font-sans: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Source Sans 3", "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 16px/1.55 var(--font-sans);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+}
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  background: var(--surface-muted);
+  padding: 2px 6px;
+  border-radius: 5px;
+  color: var(--forest);
+}
+
+.skip {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  z-index: 100;
+  background: var(--lime);
+  color: var(--forest);
+  font-weight: 700;
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+}
+
+.skip:focus {
+  left: 12px;
+}
+
+/* Header & Navigation */
+header {
+  background: var(--forest);
+  color: #ffffff;
+  border-bottom: 3px solid var(--mint-line);
+}
+
+.bar, main {
+  max-width: 1140px;
+  margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left));
+  padding-right: max(16px, env(safe-area-inset-right));
+}
+
+.bar {
+  min-height: 72px;
+  padding-top: 12px;
+  padding-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-display);
+  font-size: 21px;
+  letter-spacing: -0.03em;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+  min-height: 44px;
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  background: var(--lime);
+  color: var(--forest);
+  border-radius: 10px;
+  box-shadow: inset 0 -2px 0 rgba(17, 47, 40, 0.16);
+}
+
+nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 4px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+nav a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 14px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #d6e7de;
+  text-decoration: none;
+  border-radius: 8px;
+  transition: background-color 0.15s ease, color 0.15s ease;
+  white-space: nowrap;
+}
+
+nav a:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+nav a[aria-current="page"] {
+  background: var(--paper);
+  color: var(--forest);
+  font-weight: 700;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+}
+
+/* Main & Section Headings */
+main {
+  padding-top: 24px;
+  padding-bottom: max(64px, env(safe-area-inset-bottom));
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 8px 0 20px;
+}
+
+h1, h2, h3, p {
+  margin: 0;
+}
+
+h1 {
+  font-family: var(--font-display);
+  font-size: clamp(28px, 4vw, 40px);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  font-weight: 800;
+  color: var(--forest);
+}
+
+h2 {
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  font-weight: 750;
+  color: var(--forest);
+}
+
+h3 {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--forest);
+}
+
+.sub {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--mint);
+  border: 1px solid var(--mint-line);
+  color: var(--forest);
+  font-size: 13px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.sub::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+
+.hint {
+  color: var(--soft);
+  font-size: 13.5px;
+  line-height: 1.5;
+  margin-top: 10px;
+}
+
+/* Grid & Panels */
+.layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+.panel {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  box-shadow: var(--shadow-card);
+  min-width: 0;
+}
+
+aside p, .prose p {
+  margin-top: 10px;
+}
+
+/* Forms & Controls */
+label {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 650;
+  color: var(--ink);
+  margin: 16px 0 6px;
+}
+
+form > label:first-of-type {
+  margin-top: 14px;
+}
+
+input:not([type="file"]), textarea {
+  width: 100%;
+  min-height: 46px;
+  border: 1px solid var(--line-strong);
+  background: #ffffff;
+  color: var(--ink);
+  font: 500 16px/1.4 var(--font-sans);
+  padding: 10px 13px;
+  border-radius: var(--radius-md);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  font-variant-numeric: tabular-nums;
+}
+
+input:not([type="file"]):focus, textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(20, 92, 75, 0.12);
+  outline: none;
+}
+
+textarea {
+  min-height: 88px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+input[type="file"] {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  font-size: 13.5px;
+  color: var(--soft);
+  padding: 8px;
+  background: var(--surface-subtle);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-md);
+}
+
+input[type="file"]::file-selector-button {
+  min-height: 38px;
+  padding: 6px 12px;
+  margin-right: 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: #ffffff;
+  color: var(--ink);
+  font: 650 13.5px/1.2 var(--font-sans);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+input[type="file"]::file-selector-button:hover {
+  background: var(--surface-muted);
+}
+
+button, .file {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 15px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.25;
+  cursor: pointer;
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
+  background: #ffffff;
+  border-radius: var(--radius-md);
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+  text-decoration: none;
+}
+
+button:hover:not(:disabled), .file:hover {
+  background: var(--surface-muted);
+  border-color: #93ab9d;
+}
+
+button:active:not(:disabled), .file:active {
+  transform: scale(0.99);
+}
+
+button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.primary {
+  background: var(--accent);
+  color: #ffffff;
+  width: 100%;
+  min-height: 48px;
+  border-color: var(--accent);
+  justify-content: space-between;
+  padding: 12px 16px;
+  margin: 18px 0 6px;
+  font-size: 15px;
+  box-shadow: 0 2px 6px rgba(17, 47, 40, 0.16);
+}
+
+.primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.file {
+  display: inline-flex;
+  margin: 12px 0;
+  list-style: none;
+}
+
+.file::-webkit-details-marker {
+  display: none;
+}
+
+#csv, #backup {
+  white-space: nowrap;
+}
+
+#csv::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4'/%3E%3Cpolyline points='7 10 12 15 17 10'/%3E%3Cline x1='12' y1='15' x2='12' y2='3'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4'/%3E%3Cpolyline points='7 10 12 15 17 10'/%3E%3Cline x1='12' y1='15' x2='12' y2='3'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* Feedback Banners */
+.feedback:not(:empty), #global {
+  background: var(--ok-bg);
+  border: 1px solid var(--ok-line);
+  color: var(--ok-ink);
+  border-radius: var(--radius-md);
+  padding: 11px 14px;
+  margin-top: 14px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.feedback.error, #global {
+  color: var(--err-ink);
+  background: var(--err-bg);
+  border-color: var(--err-line);
+}
+
+#global {
+  margin: 0 0 18px;
+}
+
+/* Panel Header Rows & Search */
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.row input[type="search"] {
+  font-size: 15px;
+  width: 100%;
+  max-width: 220px;
+  min-height: 44px;
+  padding-left: 36px;
+  background: #ffffff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23516760' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E") 12px center no-repeat;
+}
+
+/* Empty State */
+#empty {
+  border: 1.5px dashed var(--line-strong);
+  background: var(--surface-subtle);
+  padding: 40px 20px;
+  text-align: center;
+  margin-top: 18px;
+  border-radius: var(--radius-md);
+  color: var(--soft);
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+
+.empty-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 14px;
+  border-radius: 14px;
+  background: var(--mint);
+  color: var(--accent);
+}
+
+/* Probability & Info */
+#setinfo {
+  margin-top: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.prob {
+  background: var(--ok-bg);
+  border: 1px solid var(--ok-line);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius-sm);
+  padding: 11px 14px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--forest);
+  margin: 14px 0 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Ticket & History Entries */
+#tickets, #history {
+  margin-top: 10px;
+}
+
+.entry {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.entry:last-child {
+  border-bottom: 0;
+  padding-bottom: 4px;
+}
+
+.entry strong {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 56px;
+  padding: 4px 8px;
+  border-radius: 7px;
+  background: var(--surface-muted);
+  color: var(--forest);
+  font-size: 13px;
+  font-weight: 700;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.balls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ball {
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--mint-line);
+  background: linear-gradient(180deg, #ffffff 0%, #eaf4ec 100%);
+  color: var(--forest);
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-size: 13.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  box-shadow: var(--shadow-chip);
+}
+
+/* Pagination */
+.pages {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font-size: 13.5px;
+}
+
+.pages label {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--soft);
+}
+
+.pages input {
+  width: 74px;
+  min-height: 44px;
+  padding: 6px 10px;
+  text-align: center;
+}
+
+.pages button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 12px;
+}
+
+#pagecount {
+  color: var(--soft);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+#more {
+  margin-top: 16px;
+  width: 100%;
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 22px 0;
+}
+
+h3 + .light {
+  margin-top: 10px;
+  width: 100%;
+}
+
+/* Reference & Frequency Grid */
+.prose h3 {
+  margin-top: 24px;
+}
+
+.prose p {
+  color: #2f453d;
+}
+
+details pre {
+  margin-top: 8px;
+  padding: 14px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  font: 400 12.5px/1.55 var(--font-mono);
+  color: var(--ink);
+}
+
+#freq {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 8px;
+  margin-top: 14px;
+}
+
+#freq span {
+  background: var(--surface-muted);
+  border: 1px solid var(--line);
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--forest);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+/* Accessibility & Reduced Motion */
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* Responsive Breakpoints (Mobile-first) */
+@media (max-width: 600px) {
+  .bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+
+  .brand {
+    min-height: 36px;
+  }
+
+  nav {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  nav a {
+    min-height: 44px;
+    padding: 8px 6px;
+    font-size: 13.5px;
+  }
+
+  .row input[type="search"] {
+    max-width: 100%;
+  }
+
+  .entry {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .ball {
+    width: 31px;
+    height: 31px;
+    font-size: 13px;
+  }
+
+  .balls {
+    gap: 5px;
+  }
+}
+
+@media (max-width: 400px) {
+  .balls {
+    display: grid;
+    grid-template-columns: repeat(4, 34px);
+    gap: 6px;
+  }
+
+  .ball {
+    width: 34px;
+    height: 34px;
+    font-size: 13.5px;
+  }
+}
+
+@media (min-width: 860px) {
+  .bar, main {
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+
+  main {
+    padding-top: 36px;
+  }
+
+  .heading {
+    margin: 0 0 24px;
+  }
+
+  .layout {
+    grid-template-columns: minmax(290px, 340px) minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .panel {
+    padding: 24px;
+  }
+
+  #more {
+    width: auto;
+  }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Langsung ke konten</a>
+<header>
+  <div class="bar">
+    <a class="brand" href="#generator">
+      <span class="mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <circle cx="4" cy="5" r="2"></circle>
+          <circle cx="10" cy="5" r="2"></circle>
+          <circle cx="16" cy="5" r="2"></circle>
+          <circle cx="4" cy="10" r="2"></circle>
+          <circle cx="10" cy="10" r="2"></circle>
+          <circle cx="16" cy="10" r="2"></circle>
+          <circle cx="7" cy="15" r="2"></circle>
+          <circle cx="13" cy="15" r="2"></circle>
+        </svg>
+      </span>
+      <span>Ruang Draw</span>
+    </a>
+    <nav aria-label="Menu utama">
+      <a href="#generator">Generator</a>
+      <a href="#riwayat">Riwayat</a>
+      <a href="#referensi">Referensi</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <p id="global" role="status" hidden></p>
+
+  <section id="generator">
+    <div class="heading">
+      <h1>Generator tiket</h1>
+      <span class="sub">Zultiball · 8 dari 50</span>
+    </div>
+    <div class="layout">
+      <aside class="panel">
+        <h2>Atur pilihan</h2>
+        <form id="buat" autocomplete="off">
+          <label for="target">Nomor draw tujuan</label>
+          <input id="target" inputmode="numeric" required placeholder="428">
+          <label for="saldo">Saldo diamond</label>
+          <input id="saldo" inputmode="numeric" value="1200" required aria-describedby="budget">
+          <p id="budget" class="hint"></p>
+          <button class="primary" id="generate" disabled>
+            <span>Buat set tiket</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14"></path>
+              <path d="m12 5 7 7-7 7"></path>
+            </svg>
+          </button>
+        </form>
+        <p class="hint">Set baru menggantikan set terakhir. Unduh tiket jika ingin menyimpan set sebelumnya.</p>
+        <p id="genmsg" class="feedback" role="status"></p>
+      </aside>
+
+      <div class="panel result">
+        <div class="row">
+          <h2 id="settitle">Pilihan tiket</h2>
+          <button id="csv" class="light" hidden>Unduh halaman CSV</button>
+        </div>
+        <div id="empty">
+          <span class="empty-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+              <path d="M3 10h18"></path>
+              <path d="M8 15h2"></path>
+              <path d="M14 15h2"></path>
+            </svg>
+          </span>
+          Isi saldo dan pilih <strong>Buat set tiket</strong> untuk melihat kombinasi Anda.
+        </div>
+        <div id="setbody" hidden>
+          <p id="setinfo" class="hint"></p>
+          <div id="prob" class="prob"></div>
+          <div id="tickets"></div>
+          <form id="pages" class="pages">
+            <button type="button" id="prev" aria-label="Halaman sebelumnya">←</button>
+            <label for="page">Halaman</label>
+            <input id="page" inputmode="numeric" size="6">
+            <span id="pagecount"></span>
+            <button type="submit">Buka</button>
+            <button type="button" id="next" aria-label="Halaman berikutnya">→</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="riwayat" hidden>
+    <div class="heading">
+      <h1>Riwayat draw</h1>
+      <span class="sub" id="dbcount"></span>
+    </div>
+    <div class="layout">
+      <aside class="panel">
+        <h2>Tambah hasil</h2>
+        <form id="tambah">
+          <label for="drawid">Nomor draw</label>
+          <input id="drawid" required inputmode="numeric" placeholder="429">
+          <label for="angka">Delapan angka pemenang</label>
+          <textarea id="angka" required placeholder="2, 8, 12, 17, 25, 31, 42, 49" rows="3"></textarea>
+          <button class="primary" id="saveDraw" disabled>
+            <span>Simpan draw</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+              <polyline points="17 21 17 13 7 13 7 21"></polyline>
+              <polyline points="7 3 7 8 15 8"></polyline>
+            </svg>
+          </button>
+        </form>
+        <p class="hint">Anda bisa mengisi nomor draw lama, baru, atau yang terlewat.</p>
+        <hr>
+        <h3>Cadangan riwayat</h3>
+        <button class="light" id="backup">Unduh TXT</button>
+        <label for="impor">Impor file riwayat (.txt)</label>
+        <input type="file" id="impor" accept=".txt,text/plain">
+        <p class="hint">Satu draw per baris, misalnya <code>#429 | 2 8 12 17 25 31 42 49</code>. Format scraping awal juga diterima.</p>
+        <p id="dbmsg" class="feedback" role="status"></p>
+      </aside>
+
+      <div class="panel">
+        <div class="row">
+          <h2>Hasil tersimpan</h2>
+          <input id="cari" type="search" aria-label="Cari nomor draw" placeholder="Cari nomor draw">
+        </div>
+        <div id="history"></div>
+        <button id="more" class="light">Tampilkan berikutnya</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="referensi" hidden>
+    <div class="heading">
+      <h1>Referensi</h1>
+      <span class="sub">Data &amp; metode</span>
+    </div>
+    <div class="layout">
+      <aside class="panel">
+        <h2>Sumber lokal</h2>
+        <p>Arsip awal memuat draw #318–#427. Teks dokumentasi Zulti disertakan utuh dalam paket.</p>
+        <details>
+          <summary class="file">Baca zulti_scrap.txt</summary>
+          <pre style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:55vh;overflow:auto" tabindex="0">Who is Zulti?
+
+English
+Our mission is to become the best place in the world for people to enter giveaways
+
+Zulti is the new standard, enabled by mathematical fairness and supported by blockchain technology.
+
+Making Winning Accessible
+We believe that everyone, regardless of their background or location, should have a opportunity to earn life-changing rewards. Zulti is committed to offering a range of products that are easily accessible, so everyone can participate.
+
+Fairness and Transparency
+What truly sets us apart from others is our emphasis on fairness. We pride ourselves on transparency, accountability, and a fair drawing process.
+
+Revolutionizing Lotteries
+The lottery industry hasn&#x27;t seen significant innovation in recent years, especially when compared to similar sectors like sports betting and casinos. There is a clear gap in the market, and that&#x27;s where Zulti comes in.
+
+We&#x27;re focused on proving this model works at scale. Once we do, we will explore ways to offer premium experiences for those who want more.
+
+Privacy Policy
+Last updated May 5th, 2025
+
+This privacy policy refers to the collection of information from users of the Platform and associated entities. Any information collected from us is governed by this Policy and may include information obtained with the Platform&#x27;s offerings, features, technology, functionality and any other external or associated information.
+
+Introduction
+This website is provided by Zulti.com (Platform, Site, Company, we, us, our).
+
+Please read the policy in its entirety before signing up to the Platform. If you disagree with anything in this policy, please do not sign up and create an account. The details held within this document are in place to protect the privacy of your personal information. This Document should be read in conjunction with our Terms and Conditions which can be found on our website.
+
+Any questions regarding this policy should be brought to us via our customer support links which can be found on the website.
+
+Signing up signifies agreement with this Document. By visiting/accessing the Platform, and accepting this Policy and the related Terms, you are bound by the conditions of both Documents. We will collect and/or receive information about you and your interaction with our site. Signing up to our Platform signifies the authorization of the collection of this information.
+
+No one under the age of 18 may access our site thus no one under the age of 18 should provide us with their personal information. Data from users found to be under 18 will be deleted and their associated account will be deleted.
+
+If any user is found to have provided their personal information to open multiple accounts, both accounts will be terminated/suspended/limited as deemed appropriate by the Company.
+
+We reserve the right to make changes to this document at any time. We will endeavor to inform users of any major changes through relevant communication channels. Your continued use of the Platform signifies your agreement with any changes. If you do not agree with any changes, please cease using the Platform.
+
+Applicability
+This Policy refers to the information that is collected from your interaction with the Platform and related entities. Specifically your personal information, which is information that can be used to identify yourself. Personal information does not include generalized mass data points. Your personal information may include information that has been passed on to us by associated third party platforms.
+
+When on the Platform, data that we collect includes IP address, browser, geolocation and your interaction with our site (pages accessed, etc).
+
+Information We Collect
+We collect information:
+
+When it is provided to us by you, the user. For example, upon sign up, information that will need to be provided by you includes:
+Email address
+Date of Birth
+Mobile Number
+A unique individual username
+When you use the Platform, interaction information, IP address and any related cookie information required.
+From third parties, for instance if you have signed up through your Google account.
+About your IP address, browser, operating system, interaction details (time spent) and marketing tracking information (referral links).
+From your mobile device (if you access the site through mobile) including device type, location, language settings, browser type and your mobile phone number on sign up. No mobile information will be shared with third parties/affiliates for marketing/promotional purposes.
+About your geolocation.
+About any interaction you have with support if you contact us.
+About any other interaction you have with the site which could include questions/interviews of winning players or feedback survey data.
+We may require further documentation from you to further prove your identity should we believe that you have violated any of our Terms of Service.
+
+Cookies
+We are required to use cookies to gather information about our users. Cookies are used to track your interaction with our site. These are provided to us by a third party. They are used to assess marketing campaign efficiencies and gather information on analytical data surrounding usage and interaction with the site.
+
+Most browsers accept cookies by default but you, the user, can choose to opt in or out of certain cookies. To access certain aspects of our Platform, certain cookies must be enabled. If you choose to opt out of specific cookies, your usage of the Platform may not be possible and/or limited.
+
+There may also be web beacons in use to calculate the number of people using specific pages on our Platform.
+
+You can set your browser to DNT (Do not track) in regards to the tracking of third party cookies. We do not respond to DNT signals.
+
+Use of Your Information
+Collecting your information allows us to use it to tailor an improved service to you, the user.
+
+For example, we may use the information to:
+
+More accurately show offerings of your preference
+Improve our offering based off user experience and feedback
+Contact you when necessary
+Personalize your experience
+Detect potential security issues
+Research and development of our offerings
+Development of new products/features
+Verifying your identity
+Enforcement of our Terms and Policies
+Fulfill legal obligations
+Provide targeted advertising campaigns/assessing the success of campaigns
+Respond to your support or other inquiries including feedback
+There may be other instances where your information is used.
+
+We may also use/share your information in the following scenarios:
+
+With third parties if we have any shared offerings. You may be able to opt out of this and can contact support for further information.
+To fulfill our contractual obligations to you.
+We may employ third parties to perform services on our behalf. This may include tech support or KYC related services.
+We may use aggregated information to understand general patterns across our userbase (this does not personally identify you).
+We may share our data with any affiliated entities, whether they be subsidiaries, parent company, affiliates, joint ventures or otherwise.
+Should we go through a merger/acquisition, your data may be transferred to another company as a result.
+In extreme cases, your information may need to be provided to local authorities in cases of national security or legal breaches.
+Storage and Sharing
+We will store your data to the best of our ability. However, nothing over the internet is ever 100% secure. We cannot guarantee that personal information will not be illegally accessed, altered, or removed from the site. It is in both parties&#x27; best interest that you never share any personal information, including passwords, with anyone to protect your account. We are not responsible for your own transmission of personal information.
+
+We may share your information with business partners to provide you with specific products, services, and promotions. Additionally, we use third-party advertising companies to display ads when you visit our Site. These companies may use cookies to collect data about your visits to this and other websites to show you relevant advertisements.
+
+We do not control how third parties collect or use your information for interest-based advertising. However, they may offer options to limit data collection or opt out of targeted ads.
+
+Your personal information may be shared with:
+
+Relative local authorities or law enforcement should we be required by law to do so
+Third parties that offer us services, or that you have authorized to do so. It is your responsibility to make sure that any third party that you have authorized is safe.
+Our Platform may contain links to third parties; this does not count as an endorsement of said site. It is your responsibility to make sure that any external direction is safe. Please read the terms and the policies of any related third parties before continuing on.
+
+These external third parties are also likely to be collecting cookies; it is not our responsibility to inform you or enable you control over external cookies.
+
+Analytics and Tracking
+We utilize third-party analytics services, like Google Analytics, to evaluate your interaction with our Services. These tools employ technologies such as cookies, pixel tags, and similar tracking technologies to generate reports, analyze performance, track events, and collect demographic data. For instance, pixel tags (also referred to as web beacons or clear GIFs) can track user activity, measure the effectiveness of marketing campaigns, and gather usage statistics.
+
+By using our Services, you consent — where legally permitted — to your data being processed by these analytics providers as described in this Privacy Policy.
+
+For further information about these third parties and how to opt out of certain data collection (if available), please visit their websites. Please note that opting out may impact the functionality of some Services.
+
+Another service that we may employ the use of third party services and retargeting is Google Ads.
+
+Your Information Rights
+For any requests regarding the removal/change of your personal information (if unable to do so on the Platform), please contact us via support, link available on our website.
+
+To be able to play on the Platform, you must be accepting of our marketing and communication preferences.
+
+Your data will likely be stored on servers not located in your geographic region. By accessing the Platform, you approve of your data being held elsewhere. The data may be, as previously mentioned, required to be sent to relevant local authorities and/or law enforcement.
+
+At any time you have the right to:
+
+Access, update, correct or delete the information that we have stored about you.
+Object to our processing of your information - that is, you can withdraw your consent of this policy at any time.
+Request a copy of all the personal information that we have about you.
+The right to completely erase all of your personal information from our site. All copies and backups will be removed.
+Please contact support to enact any of the previously mentioned issues.
+
+Depending on your location, you can contact the relevant authorities if you believe we are in violation of any local laws.
+
+Terms of Service
+Last updated May 5th, 2025
+
+These are the terms of service (Terms) for Zultifree.com (We, Us, Our, the Company, the Platform). By accessing the Platform you (your) are agreeing to the Terms outlined in this document and other related documents, i.e. the Platform&#x27;s Privacy Policy. Please review the terms carefully before accessing the Platform.
+
+The terms relate to all aspects and features of the Platform and any other associated platform that also contains these Terms. This also includes any third party related software usage.
+
+We reserve the right to modify these Terms at any time. Any changes will be effective immediately upon posting, and it is your responsibility to review the Terms regularly for updates. Continued use of the Platform constitutes your acceptance of any changes. We may attempt to notify you of significant changes via email, social media, or directly on the website. Any disagreement with an alteration of the Terms should result in your immediate ceasing of use of the Platform. It is your responsibility to keep up to date with changes to the Terms.
+
+For clarity, the English version of this document is the official legal copy. While translated versions may be available, the English version takes precedence.
+
+The Platform
+By creating an account/accessing the site, you enter into a binding agreement to adhere to these Terms, our Privacy Policy, Cookies Policy, and any other relevant rules. The Terms become effective once you create an account.
+
+The Platform functions as a free to play lottery game, allowing you, the user, to enter lottery draws for no monetary cost. If you are located in a geographic jurisdiction that has banned the use of free to play lottery Platforms, the onus is on you to not participate. Should we find that you are accessing the platform from a restricted jurisdiction we will take action to prevent your access to the site. If you are caught attempting to circumnavigate this term through the use of a VPN or otherwise we will also take action to prevent your access to the site, which may result in the termination/suspension/closure of your account.
+
+Users should only access the site if they are of the age 18 and above.
+
+The company has no control over the drawing process for the determination of the numbers resulting in the lottery game. The process is provably fair and cannot be manipulated in any way by the Company or outside interference. The result of the provably fair system will be deemed correct and final at the company&#x27;s discretion. The provably fair system may also be referred to as the resolver.
+
+Winnings will be denominated in USD or an equivalent USD crypto currency (USDT, USDC, etc). Winnings will be paid out to winners in Cryptocurrency of equivalent value to the USD amount advertised (converted at the time of payment). It is the user&#x27;s responsibility to have the appropriate wallet infrastructure set up and to provide the Company with the correct details for the winnings to be transferred correctly. We bear no responsibility for the incorrect provision of wallet addresses.
+
+Major jackpot prize winnings may be subject to annuity vs lump sum conditions at our discretion. This is a regularly employed lottery function. If a jackpot is to be taken as a lump sum amount then it may be at a discounted value. If a jackpot is to be taken as an annuity the time frame is at our discretion.
+
+If more than one ticket is deemed a winner then the prize amounts will be split evenly. This is accurate across all divisions.
+
+The Company owns all the rights to the Platform. By entering into an agreement with us through the use of the Terms we provide you with access to use the Platform. A breach of the Terms will result in this agreement between us being broken and your account will be terminated, suspended, limited.
+
+Using the site and agreeing to the Terms grants us permission to use any feedback, content or non personal information that you provide about the site.
+
+Winners will also be required to have their username posted publicly after winning and the Platform reserves the right to interview, in a capacity deemed appropriate at the time, the winner to use for further marketing material. Winnings may, at the Company&#x27;s discretion, be hidden behind the interview process, that is an interview must be undertaken for the winnings to be released. The identity of the winner will remain confidential as to protect the identity of the winner.
+
+Support and feedback: please contact us via our discord page for any questions in regards to any matter.
+
+Technology
+Occasionally, the Site, its interfaces, or certain features may become unavailable or stop working for various reasons, including but not limited to:
+
+Equipment failures;
+Routine maintenance or repairs carried out by the Company or its suppliers/contractors;
+Unforeseeable events or circumstances beyond the Company&#x27;s control;
+Interruptions or downtime in the underlying blockchain infrastructure; or
+Issues with third-party service providers or external partners.
+Information provided on the site or affiliated entities (such as social media pages) may not always be 100% accurate. The Company reserves the right to amend any issues that may arise due to the provision of incorrect information.
+
+By accessing the Platform you acknowledge and agree that functionality, security and availability of the site and associated entities are not guaranteed. Sudden errors or changes with the site may cause interruption. We may, but are not obligated to, directly inform users of any issues and relative information in regards to any downtime.
+
+We reserve the right to modify/change/remove anything from the site in any capacity of our choosing for any reason we deem necessary. This could include, but is not limited to, any features present on the site. We reserve the right to suspend or terminate your account with the Platform at any time if we believe you have violated the Terms.
+
+We are not responsible for any losses that you may incur due to any alterations to the site nor are we responsible for any losses that you may incur due to any breaches of these Terms. Any winnings that we deem are won illegitimately will be withheld. We reserve the right to choose as to what happens to these winnings.
+
+It is the user&#x27;s sole responsibility to declare their winnings to any relevant authority bodies, for taxation purposes or otherwise. We bear no liability for the user&#x27;s actions after winnings have been transferred outside of our account.
+
+Your Responsibilities
+To access the Platform you must:
+
+Provide us with the required details upon the creation of an account.
+Only have one registered account with us at any time.
+Be 18 years of age or older. Anyone found to have accessed the site younger than the age of 18 will have their account immediately terminated and any winnings will be withheld.
+Not be playing within a restricted jurisdiction, as previously defined. This includes any manipulation of your jurisdiction (VPN usage).
+Have the appropriate, or the ability to create an appropriate, wallet configuration to accept winnings should you be eligible for any monetary prizes.
+Understand what it is that you are playing.
+Understand that the Company has no direct say in the outcome of provably fair lottery draw. The system is free from manipulation from both the Company, and outside interference.
+Not be of direct relation to any staff or related parties.
+On top of these conditions, to be eligible to win any monetary prizes you must have marketing channels enabled for us to contact you.
+
+Prohibited Conduct
+In accessing the platform you agree that you will not:
+
+Have more than one account with us at any one time. This includes the prohibition of multi accounting/ account farming or any other similar practices.
+Violate any laws or regulations of your local jurisdiction in the access of the Platform or associated entities.
+Violate any of the Terms in this, or related, document.
+Exploit, access, damage or manipulate the Platform, and associated technology, or the Company through any unauthorized means.
+Attacking the site through any technological means including but not limited to viruses, trojan horses and DDOS.
+Interfere or attempt to interfere with the provably fair drawing system, or cast doubt over the drawing system&#x27;s accuracy.
+Provide false details about you, or your use of the site.
+Farm information or details from the Platform or associated entities.
+Act in a way that is abusive, as judged by the Company, in any capacity towards anyone for any reason.
+Access the site from a restricted jurisdiction or access the site on someone else&#x27;s behalf, who resides in a restricted jurisdiction.
+Should we determine that you have breached any of the Terms outlined in this document we reserve the right to terminate, suspend, limit your access to the site and withhold any winnings that we deem to have been earned illegitimately. Should any major damage to the company occur, relevant law enforcement will be cooperated with to rectify any issues and consequences coming from your breach in the Terms.
+
+If we believe that any Terms have been breached, we may seek to receive further information from you. Should you fail to comply with our requests, or insufficiently comply, we may terminate, suspend or limit your access to the site and withhold any winnings that we deem to have been earned illegitimately.
+
+Third Parties
+Any links or associated third parties that we use on the Platform are done so for the convenience of the user and we bear no responsibility for any loss or damage that may result from their use. Using any associated third party is done so at your own risk. Any terms and conditions or associated documents used by these third parties must be reviewed by you. Just because we utilize certain third parties, or provide links to other sites does not represent the Company as promoting or endorsing them as safe.
+
+Indemnification
+You agree to defend, indemnify, and hold harmless us and our licensors, and each of their respective employees, officers, directors, and representatives (collectively, the &quot;Company Parties&quot;) from and against all liability for damages, claims, or losses—including legal fees—arising from: (i) your use of our Interfaces or Features, (ii) violations of our Terms or laws by you or your users, (iii) disputes with third parties, (iv) intellectual property infringement, or (v) your Feedback.
+
+If we face a related legal claim, you will cover our response costs, including employee time and attorney fees. We retain full control over handling or settling such claims, and you agree to cooperate with the defense or settlement.
+
+No Representations or Warranties
+The Site, Interfaces, and Features are provided &quot;as is.&quot; To the extent permitted by law, we and our related parties make no express or implied warranties, including but not limited to merchantability, fitness for a particular purpose, non-infringement, or uninterrupted, error-free operation. We do not guarantee the security, accuracy, or reliability of any content or assets.
+
+Limitations of Liability
+To the extent permitted by law, we are not liable for any indirect, incidental, or consequential losses, including lost profits, revenue, goodwill, data, or business opportunities, even if advised of potential damages. We are not responsible for:
+
+Your inability to access or use the Site, Interfaces, or Features due to downtime, termination, or suspension;
+Costs of obtaining alternative goods or services;
+Loss, corruption, or unauthorized access to your data;
+Any change in cryptoasset values; or
+Damages from hacking, tampering, or security breaches.
+Dispute Resolution &amp; Arbitration
+Before taking legal action, both parties agree to first attempt to resolve disputes through good-faith negotiations. The complaining party must provide written notice outlining the issue (&quot;Initial Notice&quot;), and the other party has 20 days to respond. If the dispute is not resolved within 90 days, either party may opt for mediation or arbitration.
+
+Any dispute related to these Terms, Interfaces, or Features will be settled by binding arbitration. Arbitration decisions are final, except that claims for public injunctive relief must be handled in a civil court.
+
+Class Action Waiver: All arbitration must be conducted on an individual basis. Class arbitrations, class actions, and multi-party claims are not permitted. You agree that disputes cannot be consolidated with other cases, and the arbitrator has no authority to preside over any form of class action.
+
+By agreeing to these Terms, both parties waive the right to a jury trial or participation in any class or representative action.
+
+General Terms
+Entire Agreement: These Terms, along with any policies that expressly incorporate them by reference, represent the complete and exclusive agreement between you and Zultifree regarding the subject matter addressed herein. They override any prior or simultaneous discussions, understandings, agreements, or communications—whether written or oral—between you and Zultifree related to this subject matter.
+
+No Relationship or Assignment: Nothing in these Terms establishes any relationship between you and Zultifree beyond what is explicitly defined. Neither party is an agent, partner, or representative of the other. You may not present yourself as having any relationship with Zultifree other than as a user of our platform, features, or interface.
+
+You are not allowed to assign or transfer any of your rights or obligations under these Terms without prior written consent. Zultifree may freely assign or transfer these Terms, in whole or in part, without restriction. Any unauthorized assignment or transfer by you will be considered void. Subject to these limitations, these Terms will be binding upon and benefit both parties and their permitted successors or assigns.
+
+Waiver: If Zultifree chooses not to enforce any provision of these Terms at any given time, that decision does not waive our right to enforce that provision in the future. Any waiver must be provided in writing and signed by an authorized representative of Zultifree to be effective.
+
+Severability: If any part of these Terms is found to be invalid or unenforceable, the remaining sections will still apply in full force. The invalid portion will be interpreted to best reflect the original intent, and if that&#x27;s not possible, it will be removed without affecting the rest of the Terms.
+
+Remedies: Any rights or remedies available to Zultifree under these Terms are in addition to any rights or remedies available under applicable law or equity. A delay or failure by Zultifree to enforce any provision shall not be considered a waiver of that provision or of any other rights.
+
+
+Cookies Policy
+This website uses cookies. We use cookies to personalise content and ads, to provide social media features and to analyse our traffic. We also share information about your use of our site with our social media, advertising and analytics partners who may combine it with other information that you’ve provided to them or that they’ve collected from your use of their services.
+
+Cookies are small text files that can be used by websites to make a user&#x27;s experience more efficient.
+
+The law states that we can store cookies on your device if they are strictly necessary for the operation of this site. For all other types of cookies we need your permission.
+
+This site uses different types of cookies. Some cookies are placed by third party services that appear on our pages.
+
+You can at any time change or withdraw your consent from the Cookie Declaration on our website.
+
+Learn more about who we are, how you can contact us and how we process personal data in our Privacy Policy.
+
+Please state your consent ID and date when you contact us regarding your consent.
+
+Your consent applies to the following domains: zulti.com
+
+
+Cookie declaration last updated on 11/13/26 by Cookiebot:
+
+Necessary (4)
+
+Necessary cookies help make a website usable by enabling basic functions like page navigation and access to secure areas of the website. The website cannot function properly without these cookies.
+
+Name	Provider	Purpose	Maximum Storage Duration	Type
+__phoenix_reload_status__	www.zulti.com	Used by the site&#x27;s real-time framework to manage automatic page reloads after a connection problem, so the browser doesn&#x27;t reload repeatedly. Holds no personal data.	Session	HTTP Cookie
+_zulti_key	www.zulti.com	Keeps the visitor&#x27;s session, including login and security tokens, so the site works securely as they move between pages.	30 days	HTTP Cookie
+CookieConsent	Cookiebot	Stores the user&#x27;s cookie consent state for the current domain	1 year	HTTP Cookie
+soundEnabled	www.zulti.com	Remembers whether the visitor has turned sound effects on or off, so their choice applies across pages and visits. Stored only in the browser and never sent to our servers.	Persistent	HTML Local Storage
+Statistics (3)
+
+Statistic cookies help website owners to understand how visitors interact with websites by collecting and reporting information anonymously.
+
+Name	Provider	Purpose	Maximum Storage Duration	Type
+_ga	Google	Used to send data to Google Analytics about the visitor&#x27;s device and behavior. Tracks the visitor across devices and marketing channels.	2 years	HTTP Cookie
+_ga_#	Google	Used to send data to Google Analytics about the visitor&#x27;s device and behavior. Tracks the visitor across devices and marketing channels.	2 years	HTTP Cookie
+sentryReplaySession	www.zulti.com	Registers data on visitors&#x27; website-behaviour. This is used for internal analysis and website optimization.Used by our error-monitoring service (Sentry) to link a browsing session to error reports, so we can find and fix problems. Text and media are masked.	Session	HTML Local Storage
+Marketing (13)
+
+Marketing cookies are used to track visitors across websites. The intention is to display ads that are relevant and engaging for the individual user and thereby more valuable for publishers and third party advertisers.
+
+Name	Provider	Purpose	Maximum Storage Duration	Type
+_fbp	Meta Platforms, Inc.	Used by Facebook to deliver a series of advertisement products such as real time bidding from third party advertisers.	3 months	HTTP Cookie
+_gcl_au	Google	Used to measure the efficiency of the website’s advertisement efforts, by collecting data on the conversion rate of the website’s ads across multiple websites.	3 months	HTTP Cookie
+_gcl_ls	Google	Tracks the conversion rate between the user and the advertisement banners on the website - This serves to optimise the relevance of the advertisements on the website.	Persistent	HTML Local Storage
+_rdt_cfg	Reddit	Pending	Session	HTML Local Storage
+_rdt_pn [x2]	Reddit	Pending	Session	HTTP Cookie
+_rdt_uuid [x2]	Reddit	Used to track visitors on multiple websites, in order to present relevant advertisement based on the visitor&#x27;s preferences.	Session	HTTP Cookie
+lastExternalReferrer	Meta Platforms, Inc.	Detects how the user reached the website by registering their last URL-address.	Persistent	HTML Local Storage
+lastExternalReferrerTime	Meta Platforms, Inc.	Detects how the user reached the website by registering their last URL-address.	Persistent	HTML Local Storage
+pagead/1p-user-list/#	Google	Tracks if the user has shown interest in specific products or events across multiple websites and detects how the user navigates between sites. This is used for measurement of advertisement efforts and facilitates payment of referral-fees between websites.	Session	Pixel Tracker
+rp.gif	Reddit	Necessary for the implementation of the Reddit.com&#x27;s share-button function.	Session	Pixel Tracker
+test_cookie	Google	Used to check if the user&#x27;s browser supports cookies.	1 day	HTTP Cookie
+
+How to Sign Up
+Joining Zulti is quick and easy. Locate and click on the signup button at the center of the top navigation bar, then follow our simple guided process to create your account:
+
+1. Fill in your information
+Create your account with basic information such as your email address and display name to get started with Zulti&#x27;s transparent and accessible giveaway platform.
+
+2. Verify your account
+After signup, we&#x27;ll send a verification link to your email address. You&#x27;ll need to access your email and click the link to verify your account. This helps ensure account security and prevents unauthorized access.
+
+Once your email is verified, you&#x27;ll need to verify your phone number via a code sent to your number as part of our anti-fraud measures to prevent multiple accounts and ensure fair participation.
+
+Need Help?
+Our support team is ready to assist you with any questions during the signup process. Contact us for immediate assistance.
+
+Making Your First Entry
+Upon signing up, you will be met with the spin wheel that refreshes periodically and rewards you with gems. Then you&#x27;ll be ready to participate in a draw!
+
+Follow these simple steps to make your first entry into a Zulti draw:
+
+1. Choose a draw
+Browse the live draws on the home page and select the one you want to enter. Each draw will display its jackpot and a countdown to it&#x27;s cutoff time.
+
+2. Pick your numbers
+You can manually select your desired numbers or use the Randomize option, which generates numbers for you.
+
+3. Confirm your entry
+Once you have chosen your numbers for each ticket, click Enter Draw to finalize your participation. Your gems will be automatically deducted.
+
+Now you&#x27;re set to win. Come back and spin the wheel when it resets to get more gems, enter more tickets and give yourself the best chance possible. Good luck!
+
+Common Questions
+Why can&#x27;t I see my entries?
+If your ticket is not showing in the Entries section, it means it has not been entered into the draw. Ensure that:
+
+You completed the entry process successfully.
+You have enough gems.
+You did not refresh or navigate away before finalizing your entry.
+If you believe your entry is missing due to an error, please reach out to our support team for assistance.
+
+Becoming an Affiliate
+At Zulti, everyone can be part of our affiliate program and earn rewards through referrals.
+
+1. Sign up and get your code
+As soon as you sign up for a Zulti account, you&#x27;ll automatically receive your unique affiliate code that you can start sharing right away.
+
+2. Share your code widely
+Share your affiliate code with friends, family, or post it on social media. They&#x27;ll receive 200 gems and 30 XP just for joining with your code.
+
+3. Earn from your referrals
+Your referrals keep on giving! Your first 7 confirmed referrals earn you 
+$
+1.00
+USD
+. Once a referral completes the spin streak challenge by spinning the wheel 2 days in a row and claiming their reward, you also earn a referral reward play, worth up to $10, 500 gems and 50 XP. On top of that, whenever someone you&#x27;ve referred has a winning ticket, you also receive 20% of their winnings!
+
+
+How to Claim Winnings
+Return to the site shortly after the draw closes.
+Navigate to the draw you entered ticket(s) into.
+Click the Check if I&#x27;m a winner button.
+This will outline any further steps that you must follow.
+
+
+Ticket Verification
+In addition to being provably fair, we allow anyone to verify that tickets have not been tampered with after draw:
+
+1. Choose a draw
+Once cut off, navigate to the draw page.
+
+2. Search for a ticket
+On this page, you should see a ticket search form. Enter in a ticket number and see what numbers were selected.
+
+3. Confirm your entries
+You can use this tool to validate your own tickets too. The ticket number of each of your entries will be displayed in the Entries section.
+
+Our guarantee is that you will see no difference in the selected numbers of all tickets before and after being drawn.
+
+
+Gems
+Gems are our virtual currency that power your experience on Zulti.
+
+Key Benefits
+Use gems to enter tickets in draws and win exciting prizes
+Ways to Earn
+Add a referral code
+When you create an account, add a referral code from a friend, favorite influencer, or even your grandma! We&#x27;ll thank you for joining with bonus gems.
+
+Spin the wheel
+Each time you log in, you&#x27;ll be greeted by a wheel you can spin for rewards. The wheel resets frequently, so check back often to claim your prize!
+
+Refer others
+It works both ways! Share your referral code with friends or post it online and watch your gems balance grow with each new sign-up.
+
+Gems Tip
+Regular participation is key to maximizing your gems earnings. Make sure to log in daily for your wheel spin and actively share your referral code for the best results!
+
+
+XP
+Experience Points (XP) are your way of leveling up your Zulti experience, literally. By gaining more XP you&#x27;ll increase your level which unlocks reward packs — packed with real prizes.
+
+Level Rewards
+Every time you reach a new level you can open a reward pack. Inside each pack you&#x27;ll find:
+
+USD
+Credited directly to your account getting you closer to withdrawing real money.
+
+Gems
+Free-to-play tokens you can use to enter draws without spending any money.
+
+Spin boost
+A multiplier applied to your daily wheel spins, so you earn more gems with every spin.
+
+Ways to Earn
+Add a referral code
+When you create an account, add a referral code from a friend, favorite influencer, or even your grandma! We&#x27;ll thank you for joining with bonus XP.
+
+Spin the wheel
+When you log in, you&#x27;ll be greeted by a wheel you can spin to win gems and XP. The wheel resets frequently, so check back often to claim your prize!
+
+Refer others
+It works both ways! Share your referral code with friends or post it online and watch your XP grow with each new sign-up.
+
+Enter draws
+By entering a draw you not only get the opportunity to win life-changing money but also guaranteed XP.
+
+Play Mini games
+Mini games are a fun way for you to earn some additional XP.
+
+
+Spin Streak Challenge
+Earn $1 USD into your virtual USD wallet by spinning the wheel 2 days in a row, starting within 24 hours of confirming your account.
+
+All dates and times related to streak tracking, eligibility, claiming and payments are measured and evaluated in UTC.
+
+Eligibility
+Spin the wheel at least once per day for 2 consecutive days. Your first spin must be within 24 hours of confirming your account, and the day of that spin counts as day 1.
+The promotion must have been active at the time you confirmed your account, i.e. on or after 16-08-2025.
+Your final (day 2) spin must happen while the promotion is active.
+This promotion can be changed, suspended, or revoked at any time without notice, even if you&#x27;re mid-streak.
+Claiming Your Reward
+After completing the streak, the reward of $1 USD will be credited to your virtual USD wallet.
+You must claim the reward within 24 hours of being prompted or you&#x27;ll forfeit it.
+Once claimed, the funds are available in your USD wallet and can be withdrawn once you meet the minimum withdrawal threshold.
+If you signed up with a referral code, claiming the reward also earns the person who referred you their referral reward.
+We reserve the right to perform additional verification to confirm eligibility and can refuse payment in cases of abuse, fraud, or violation of site terms.
+
+
+USD Virtual Wallet
+Your USD virtual wallet stores all your winnings and rewards on Zulti. Once you&#x27;ve accumulated enough, you can withdraw your balance.
+
+Verification
+Before you can withdraw, you may need to complete a verification process. This helps us confirm your identity and ensure the secure delivery of your funds. You may be asked to provide a valid form of identification such as a government-issued ID, passport, or driver&#x27;s license.
+
+Minimum Withdrawal
+There is a minimum withdrawal threshold. You must accumulate at least the minimum amount before you can request a withdrawal. Your current balance and progress toward the threshold are displayed in the Withdraw section.
+
+Taxes
+The payment does not include tax. You should pay tax according to the tax rate applicable in your country.
+
+Fees
+The final amount you receive includes any applicable fees. The displayed withdrawal value is the total transaction value inclusive of fees.
+
+We reserve the right to perform additional verification and can refuse withdrawal in cases of abuse, fraud, or violation of site terms.
+
+
+Referral Rewards
+Rewards are earned from a random play for each person you refer once they complete the spin streak challenge by spinning the wheel 2 days in a row and claiming their reward. Every play pays out gems, XP and USD with every result able to be checked by you, independently of us.
+
+How you earn plays
+You earn one play for every person who signs up with your referral link, confirms their account, then completes the spin streak challenge and claims its reward.
+A referral who misses the spin streak challenge does not earn you a play.
+Your first 7 confirmed referrals per withdrawal still earn you $1.00 each as soon as they confirm their account.
+Plays never expire. If a referral is banned before you play, their play is cancelled; it comes back if they are unbanned.
+Open the Referral Program and choose Rewards to play. With several plays waiting, Quick claim all plays them back to back.
+The distribution
+Every reel uses a Kumaraswamy curve, a close relative of the Beta distribution whose formula can be inverted exactly, so anyone can reproduce a result by hand. A uniform number u between 0 and 1 is turned into a reward with:
+
+x      = (1 - (1 - u)^(1 / scale))^(1 / shape)
+reward = min + step × floor(((max - min) / step) × x + 0.5)
+shape below 1 gives the curve its long tail. scale is solved so that the average reward, after rounding to the step, is exactly the advertised average. Rewards are paid to the nearest gems, whole XP and cent.
+
+Reel	min	max	step	mean	shape	scale
+Gems	10	500	1	150	0.5	1.19
+XP	1	50	1	15	0.5	1.19
+USD	0.05	10	0.01	0.1	0.5	18.4
+Provably fair
+Referral rewards follow the same commit-and-reveal scheme used by online casinos, so we cannot pick or change a result once you have started playing:
+
+We generate a secret server seed and show you its SHA-256 hash (the seed commit) before you play.
+You have a client seed, which you can change whenever you like.
+Every play uses the next nonce (0, 1, 2, …) so no two plays share an outcome.
+For reel r (0 gems, 1 XP, 2 USD) we compute HMAC-SHA256(key: server seed, message: &quot;client seed:nonce:r&quot;) and divide its first 52 bits by 252 to get u.
+You can rotate your seeds whenever you have a play waiting. The new seeds are used from your next play, which also reveals the previous server seed. Hash it to check it matches the commit you were shown, then recompute every play made with it.
+Verify a play
+Enter a revealed server seed, the client seed and a nonce to recompute that play:
+
+Server seed
+Client seed
+Nonce
+You can also run this in your browser&#x27;s console:
+
+async function reel(serverSeed, clientSeed, nonce, index, { min, max, step, shape, scale }) {
+  const bytes = (text) =&gt; new TextEncoder().encode(text);
+  const key = await crypto.subtle.importKey(
+    &quot;raw&quot;, bytes(serverSeed), { name: &quot;HMAC&quot;, hash: &quot;SHA-256&quot; }, false, [&quot;sign&quot;]
+  );
+  const digest = new Uint8Array(
+    await crypto.subtle.sign(&quot;HMAC&quot;, key, bytes(`${clientSeed}:${nonce}:${index}`))
+  );
+
+  let bits = 0n;
+  for (let i = 0; i &lt; 7; i++) bits = (bits &lt;&lt; 8n) | BigInt(digest[i]);
+  const u = Number(bits &gt;&gt; 4n) / 2 ** 52; // first 52 bits
+
+  const x = Math.pow(1 - Math.pow(1 - u, 1 / scale), 1 / shape);
+  const k = Math.floor(((max - min) / step) * x + 0.5);
+  return min + k * step;
+}
+Different devices can disagree in the last digit of floating point maths, which only matters for a result that falls exactly on a rounding boundary.
+
+
+What is Provably Fair?
+Provably fair is a cryptographic system that ensures complete transparency and fairness in our draws. This technology allows you to independently verify that the results have not been manipulated, rigged, or tampered with in any way, ensuring all participants have an equal chance of winning.
+
+At Zulti, we believe that trust is earned through transparency. Our provably fair system goes beyond simply asking you to trust us - it gives you the tools to mathematically verify the fairness of every draw, completely independent of us.
+
+How Our Provably Fair System Works
+Our provably fair system combines multiple sources of randomness that neither we nor any participant can predict or manipulate. This creates a drawing process that is verifiably random and fair for everyone involved.
+
+The Three Key Components
+Server Seed - A cryptographic hash created before the draw
+Ethereum Block Hash - An unpredictable value from the blockchain
+Deterministic Algorithm - Open-source code that combines these values
+Server Seed: Pre-committed Randomness
+Before each draw, we generate a random server seed - a complex string of characters. This seed is immediately hashed (encrypted) using SHA-256, a secure cryptographic function. The hash is publicly displayed before the draw starts.
+
+This is similar to sealing a prediction in an envelope before an event occurs. The hash (unopened envelope) proves we committed to a specific seed value without revealing what it is. Once drawn, we reveal the original server seed, and anyone can verify it matches the pre-published hash.
+
+This prevents us from changing the server seed after seeing the Ethereum block hash or results, as any change would produce a completely different hash.
+
+Ethereum Block Hash: Unpredictable External Randomness
+For each draw, we use the hash of a Ethereum block that will be created after cutoff. These blocks are produced by the entire Ethereum network through a complex mining/validation process involving thousands of computers worldwide.
+
+This block hash provides a source of randomness that cannot possibly be predicted or manipulated by us or any individual participant. The exact future block number to be used is announced before each draw begins, ensuring complete transparency.
+
+Even the most powerful mining entities cannot reliably predict or manipulate a specific block hash, making this an ideal external source of randomness.
+
+Deterministic Algorithm: Combining Randomness Sources
+The final step in our provably fair system is combining the server seed and the Ethereum block hash using a deterministic algorithm. This algorithm is completely open-source and available for anyone to inspect.
+
+The algorithm works by:
+
+Combining the revealed server seed with the Ethereum block hash
+Processing this combined data through a series of mathematical operations
+Generating the final winning numbers
+Because the algorithm is deterministic, running the same inputs (server seed and block hash) will always produce the exact same numbers. This allows anyone to verify the results independently.
+
+Verification Process
+After each draw, we provide all the information needed for independent verification:
+
+The original server seed (previously only shared as a hash)
+The Ethereum block number and hash from the specified block
+The winning numbers calculated by our system
+To verify the results, you can:
+
+Confirm the revealed server seed produces the same SHA-256 hash that was published before the draw
+Check the Ethereum block hash on any Ethereum block explorer
+Run the open-source algorithm (see below) with these inputs to confirm it produces the same numbers
+Source Code
+Our application is written in Elixir and below is the source code for determining winning numbers. While there&#x27;s a built-in verification tool on each draw page for easy checking, we encourage users with technical knowledge to examine our code themselves and even run it in their own or an online environment, for example here.
+
+
+# The unencrypted server seed released at draw, e.g. 6f8e859309ca8ec49ff2da8d6e5703292415777316baeec4be82189c0a981107
+server_seed = &quot;6f8e859309ca8ec49ff2da8d6e5703292415777316baeec4be82189c0a981107&quot;
+# The specified Ethereum Block Hash from after cutoff, e.g. 0x667c3a84b11ed667eba265302a9d115928f833b481406b39eeabcf96940fc203
+ethereum_block_hash = &quot;0x667c3a84b11ed667eba265302a9d115928f833b481406b39eeabcf96940fc203&quot;
+
+# Seed the random number generator
+:rand.seed(:default, :erlang.phash2([server_seed, ethereum_block_hash]))
+
+# The maximum number that a draw allows selecting, e.g. 45
+max_selectable_number = 45
+# The count of numbers that you select when entering the draw, e.g. 6
+selectable_numbers_count = 6
+
+# Generate winning numbers
+1..max_selectable_number//1
+|&gt; Enum.to_list()
+|&gt; Enum.shuffle()
+|&gt; Enum.take(selectable_numbers_count)
+|&gt; Enum.sort()
+      
+Why Provably Fair Matters
+Traditional lotteries require participants to trust the operators completely, with limited ability to verify the fairness of drawings. Our provably fair system removes this need for blind trust by providing:
+
+Complete Transparency - Every element of the drawing process is visible and verifiable
+Mathematical Certainty - Cryptographic techniques ensure results cannot be manipulated
+Independence - The system relies on external randomness that we cannot control
+Self-Verification - You don&#x27;t need to trust us; you can verify everything yourself
+Common Questions
+Can Zulti manipulate the results?
+No. The server seed is committed (hashed) before the draw, and the Ethereum block hash comes from a future block that doesn&#x27;t exist when the draw starts. It&#x27;s cryptographically impossible for us to manipulate the results without detection.
+
+What if Zulti generates multiple server seeds until they get favorable results?
+This is prevented by the pre-commitment system. We publish the hash of our server seed before the draw, committing to a specific value. When combined with the unpredictable Ethereum block hash, even if we tried thousands of server seeds, we couldn&#x27;t predict which would produce a specific outcome.
+
+Could a powerful miner influence the Ethereum block hash?
+While theoretically possible, it would require computational resources that vastly exceed the potential benefit. Even the largest mining pools control only a fraction of the total network hashrate, making manipulation virtually impossible for practical purposes. Additionally, our server seed adds another layer of randomness that even a block producer couldn&#x27;t predict.
+
+
+How We Select Winners
+Zultiball winners are determined by how many of your ticket&#x27;s numbers match the winning numbers.
+
+The more numbers you match, the higher your prize division. The top prize goes to anyone who matches all the drawn numbers.
+
+View the full prize table and division details for the current active draw:
+
+View Prize Table →
+The prize pool for each division is split equally between all winning tickets in that division, as determined at the time of the draw. For example, if 2 tickets win a division, each receives half the prize pool — even if one winner is unable to claim their reward.
+
+If a winner has multiple tickets in the same division, they receive a share of the prize pool for each winning ticket. For example, if a winner has 2 tickets in the same division and there are 4 winning tickets in that division, the winner would receive 2/4 of the prize pool for that division.
+
+These rules only apply to current draws, past and future draws may have different rules. Always check the rules for the specific draw you&#x27;re interested in at that time.
+
+
+Disputing Outcomes
+Our drawing process leverages Ethereum&#x27;s blockchain for complete transparency and fairness. Every outcome is verifiable and immutable, ensuring that results cannot be manipulated.
+
+Valid Dispute Reasons
+Incorrect encrypted server seed
+When the server seed is released (once drawn), if encrypting it doesn&#x27;t match the released encrypted server seed, the draw has been compromised.
+
+Ethereum block hash mismatch
+Once drawn, we release the selected block number and hash. If the block hash for the the number don&#x27;t match, then something could be wrong. This, however, might be caused by the way blockchains operate (e.g. due to a blockchain reorg). Zulti will always commit to the hash of the block selected at time of draw, even if it changes afterwards.
+
+Winning numbers not matching
+Winning numbers are determined in a provably fair manner using the server seed and block hash. If these are found to not produce the provided numbers then the draw has been compromised.
+
+Need Help?
+Contact support for assistance with disputes.
+
+
+How to Contact Customer Support
+If you need technical assistance or have any inquiries, our helpful support team is always available. Reach us whichever way suits you best:
+
+Email: hi@zulti.com
+Discord: open a support ticket on our Discord server
+Telegram: message us on Telegram
+Please contact us only once
+Sending multiple messages, or contacting us through more than one channel about the same issue, can delay your reply. Please send a single message and wait for our team to get back to you.
+
+Getting Support on Discord
+Join the Zulti Discord server
+Navigate to the support section in the sidebar
+Open a support ticket and explain your issue, our team will reply shortly afterwards
+⚠️ Security Notice
+Only contact team members via official channels
+Report suspicious activity immediately
+
+We Do Not Have a Coin
+⚠️ Beware: Any claims about a coin are fraudulent. We have no plans to release a cryptocurrency.
+
+Stay Safe
+Never send funds to anyone claiming to be us
+Always verify messages through our official channels
+Report suspicious activity to our support team
+
+
+How to request account deletion
+Follow these steps
+Send an email to our support team at hi@zulti.com
+Wait up to 3 business days
+What data is/isn&#x27;t deleted
+We will remove any record of your date of birth and full name
+To prevent people abusing our service we will maintain a hashed version of your email and phone number which will prevent creating an new account with these details
+
+</pre>
+        </details>
+        <p class="hint">Cuplikan kode dalam dokumen memakai contoh 6 dari 45. Alat ini memakai format 8 dari 50.</p>
+      </aside>
+
+      <div class="panel prose">
+        <h2>Cara tiket disusun</h2>
+        <p>Setiap kali Anda membuat set, aplikasi menghitung ulang frekuensi angka di seluruh riwayat tersimpan. Aplikasi mengurutkan angka berdasarkan frekuensi, mengacak angka dalam lima kelompok, lalu memakai susunan itu untuk membuat kombinasi baru.</p>
+        <p>Pada 50 tiket pertama, dua tiket berbagi paling banyak empat angka. Setiap tiket mencakup 336 hasil yang cocok tepat 7/8 dan satu hasil yang cocok 8/8. Seluruh hasil tersebut berbeda antartiket. Untuk set yang lebih besar, tiket tetap unik dan cakupan 7/8 bisa bertumpang tindih.</p>
+        <p>Peluang teoretis mengasumsikan seluruh 536.878.650 kombinasi sama mungkin. Frekuensi historis mengatur variasi pilihan. Data sebelum penutupan draw belum menyediakan kedua input untuk menghitung hasil Zulti, yaitu server seed asli dan hash blok Ethereum yang ditentukan.</p>
+        <h3>Frekuensi angka dalam riwayat</h3>
+        <div id="freq"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+// Satu baris berisi nomor draw, disusul delapan angka pemenang.
+const RIWAYAT_AWAL = [
+  [318, 3, 23, 30, 32, 40, 42, 43, 47],
+  [319, 2, 5, 11, 16, 19, 24, 35, 37],
+  [320, 2, 8, 16, 21, 28, 36, 41, 49],
+  [321, 4, 13, 14, 22, 26, 41, 42, 45],
+  [322, 1, 14, 39, 41, 42, 44, 46, 50],
+  [323, 5, 20, 23, 27, 31, 40, 48, 49],
+  [324, 10, 18, 20, 26, 31, 35, 38, 47],
+  [325, 14, 17, 21, 28, 31, 35, 38, 40],
+  [326, 7, 12, 19, 21, 36, 43, 47, 49],
+  [327, 1, 3, 4, 18, 26, 28, 38, 44],
+  [328, 2, 17, 18, 25, 26, 34, 47, 50],
+  [329, 16, 19, 23, 25, 35, 38, 43, 45],
+  [330, 3, 7, 16, 17, 25, 26, 33, 48],
+  [331, 2, 7, 18, 23, 25, 27, 28, 50],
+  [332, 5, 11, 16, 20, 29, 35, 41, 42],
+  [333, 7, 14, 15, 22, 25, 35, 37, 40],
+  [334, 5, 13, 25, 26, 27, 28, 32, 46],
+  [335, 3, 5, 10, 23, 25, 27, 35, 47],
+  [336, 2, 8, 18, 31, 33, 36, 45, 50],
+  [337, 1, 4, 11, 21, 26, 31, 43, 44],
+  [338, 4, 8, 16, 17, 22, 25, 36, 37],
+  [339, 1, 3, 4, 7, 8, 24, 31, 46],
+  [340, 7, 9, 20, 27, 28, 38, 45, 46],
+  [341, 12, 15, 25, 28, 29, 41, 42, 49],
+  [342, 5, 13, 18, 22, 26, 34, 39, 40],
+  [343, 6, 10, 16, 20, 21, 31, 33, 46],
+  [344, 2, 18, 20, 22, 23, 24, 28, 34],
+  [345, 2, 4, 13, 17, 18, 20, 35, 45],
+  [346, 1, 2, 7, 17, 23, 39, 44, 47],
+  [347, 8, 9, 12, 17, 24, 25, 27, 49],
+  [348, 5, 10, 13, 25, 26, 27, 37, 46],
+  [349, 9, 20, 21, 26, 27, 29, 32, 40],
+  [350, 8, 9, 23, 26, 34, 39, 44, 46],
+  [351, 7, 17, 28, 33, 40, 43, 44, 45],
+  [352, 8, 14, 19, 20, 29, 35, 39, 50],
+  [353, 1, 5, 8, 11, 22, 34, 37, 44],
+  [354, 8, 10, 23, 26, 27, 29, 38, 39],
+  [355, 1, 7, 26, 34, 38, 42, 44, 49],
+  [356, 1, 13, 15, 17, 30, 36, 38, 45],
+  [357, 1, 2, 5, 12, 21, 28, 33, 45],
+  [358, 1, 8, 20, 30, 36, 39, 44, 50],
+  [359, 9, 13, 23, 24, 28, 31, 39, 45],
+  [360, 3, 7, 12, 29, 37, 39, 42, 49],
+  [361, 10, 11, 12, 15, 16, 22, 36, 42],
+  [362, 6, 7, 9, 11, 25, 41, 42, 46],
+  [363, 3, 15, 20, 21, 26, 40, 45, 50],
+  [364, 2, 7, 20, 21, 37, 39, 42, 50],
+  [365, 2, 10, 11, 23, 25, 35, 37, 41],
+  [366, 6, 8, 10, 23, 33, 45, 46, 48],
+  [367, 1, 10, 22, 30, 32, 37, 44, 46],
+  [368, 13, 19, 26, 31, 35, 40, 44, 48],
+  [369, 1, 4, 23, 29, 31, 39, 45, 47],
+  [370, 12, 22, 23, 26, 40, 42, 43, 50],
+  [371, 5, 6, 9, 21, 26, 45, 47, 50],
+  [372, 5, 13, 18, 19, 22, 26, 32, 48],
+  [373, 1, 5, 11, 16, 26, 27, 37, 42],
+  [374, 2, 3, 12, 15, 26, 31, 32, 43],
+  [375, 4, 7, 13, 14, 17, 20, 25, 41],
+  [376, 5, 12, 13, 15, 20, 26, 35, 47],
+  [377, 6, 16, 19, 27, 29, 30, 47, 50],
+  [378, 4, 5, 18, 21, 23, 27, 29, 33],
+  [379, 3, 16, 17, 20, 24, 33, 40, 50],
+  [380, 11, 12, 16, 22, 33, 44, 47, 49],
+  [381, 9, 20, 25, 32, 40, 42, 47, 49],
+  [382, 3, 17, 21, 26, 34, 40, 41, 46],
+  [383, 14, 15, 21, 23, 26, 29, 40, 42],
+  [384, 6, 8, 14, 15, 25, 35, 41, 45],
+  [385, 16, 24, 25, 29, 33, 37, 39, 48],
+  [386, 5, 14, 15, 18, 20, 21, 25, 28],
+  [387, 6, 13, 22, 27, 31, 39, 45, 46],
+  [388, 4, 10, 13, 15, 28, 31, 37, 50],
+  [389, 1, 10, 20, 21, 29, 40, 43, 47],
+  [390, 3, 5, 13, 21, 24, 25, 29, 43],
+  [391, 4, 7, 8, 18, 19, 26, 39, 40],
+  [392, 2, 13, 23, 28, 31, 40, 43, 46],
+  [393, 6, 11, 12, 21, 26, 37, 41, 47],
+  [394, 6, 8, 17, 20, 21, 35, 36, 43],
+  [395, 2, 3, 5, 9, 31, 33, 46, 48],
+  [396, 1, 7, 12, 34, 37, 43, 46, 47],
+  [397, 6, 11, 17, 19, 26, 33, 38, 41],
+  [398, 1, 3, 10, 15, 18, 23, 25, 28],
+  [399, 9, 18, 19, 23, 29, 37, 38, 46],
+  [400, 6, 15, 21, 37, 41, 43, 44, 47],
+  [401, 5, 7, 16, 31, 35, 41, 44, 50],
+  [402, 7, 12, 15, 19, 27, 29, 39, 41],
+  [403, 8, 30, 33, 34, 39, 43, 45, 47],
+  [404, 11, 12, 14, 18, 30, 32, 38, 41],
+  [405, 1, 13, 31, 34, 35, 39, 44, 50],
+  [406, 2, 8, 14, 15, 17, 28, 31, 33],
+  [407, 1, 4, 8, 11, 14, 30, 32, 50],
+  [408, 2, 12, 22, 23, 28, 29, 38, 48],
+  [409, 1, 4, 6, 11, 14, 20, 29, 47],
+  [410, 3, 4, 17, 20, 25, 34, 39, 44],
+  [411, 11, 13, 22, 23, 24, 26, 32, 50],
+  [412, 6, 11, 16, 24, 31, 39, 42, 47],
+  [413, 7, 15, 18, 20, 23, 25, 27, 50],
+  [414, 3, 17, 21, 25, 31, 32, 36, 48],
+  [415, 8, 10, 13, 14, 25, 29, 35, 48],
+  [416, 5, 7, 19, 38, 40, 44, 48, 49],
+  [417, 6, 9, 12, 13, 32, 43, 46, 47],
+  [418, 12, 18, 21, 26, 28, 35, 43, 45],
+  [419, 16, 20, 21, 24, 45, 47, 49, 50],
+  [420, 3, 4, 8, 10, 14, 15, 24, 46],
+  [421, 18, 36, 38, 40, 44, 45, 46, 49],
+  [422, 9, 12, 13, 14, 24, 38, 41, 49],
+  [423, 5, 6, 7, 8, 24, 37, 44, 50],
+  [424, 1, 13, 21, 22, 28, 34, 44, 47],
+  [425, 7, 9, 13, 33, 37, 39, 43, 45],
+  [426, 8, 13, 15, 19, 20, 21, 31, 45],
+  [427, 8, 11, 19, 22, 24, 30, 35, 37]
+];
+
+</script>
+<script>
+/* Semua indeks kombinasi berada di bawah 536.878.650.
+   Perkalian permutasi menggunakan BigInt agar tetap eksak. */
+const Mesin = (() => {
+  "use strict";
+  const pilih = Array.from({length: 51}, () => Array(9).fill(0));
+  for (let n = 0; n <= 50; n++) {
+    pilih[n][0] = 1;
+    for (let k = 1; k <= Math.min(n, 8); k++) {
+      pilih[n][k] = pilih[n-1][k-1] + pilih[n-1][k];
+    }
+  }
+  const total = pilih[50][8];
+  const sisaRuang = total - 50;
+  // Setiap dua dari 50 pergeseran pola ini berbagi paling banyak empat posisi.
+  const pola = [0, 6, 13, 19, 25, 32, 38, 46];
+
+  function anggaran(teks) {
+    const s = teks.trim();
+    if (!/^(?:\d+|\d{1,3}(?:\.\d{3})+)$/.test(s)) throw Error("Masukkan diamond sebagai bilangan bulat, misalnya 1500 atau 1.500.");
+    const saldo = BigInt(s.replaceAll(".", ""));
+    if (saldo < 100n) throw Error("Satu tiket memerlukan minimal 100 diamond.");
+    const minta = saldo / 100n;
+    const jumlah = Number(minta > BigInt(total) ? BigInt(total) : minta);
+    return {saldo: saldo.toString(), jumlah, sisa: (saldo - BigInt(jumlah) * 100n).toString()};
+  }
+  function draw(id, angka) {
+    if (!Number.isSafeInteger(id) || id < 1) throw Error("Nomor draw harus berupa bilangan bulat positif.");
+    if (angka.length !== 8 || angka.some(x => !Number.isInteger(x) || x < 1 || x > 50) ||
+        new Set(angka).size !== 8) throw Error("Draw #" + id + " harus memuat delapan angka berbeda antara 1 dan 50.");
+    return {id, angka: [...angka].sort((a,b) => a-b)};
+  }
+  function bacaAngka(teks) {
+    if (!/^\s*\d+(?:\s*[,;]\s*\d+|\s+\d+)*\s*$/.test(teks)) throw Error("Pisahkan angka dengan koma atau spasi.");
+    return teks.trim().split(/[\s,;]+/).map(Number);
+  }
+  function bacaTeks(teks) {
+    const baris = teks.split(/\r?\n/).filter(s => s.trim());
+    if (!baris.length) throw Error("File kosong.");
+    return baris.map((s,i) => {
+      const m = s.replaceAll("*", "").trim().match(/^(?:draw\s*)?#?(\d+)\s*[:|]\s*(.+)$/i);
+      if (!m) throw Error("Periksa baris data ke-" + (i+1) + ". Contoh format: #428 | 1 2 3 4 5 6 7 8");
+      return draw(Number(m[1]), bacaAngka(m[2]));
+    });
+  }
+  function frekuensi(riwayat) {
+    const hasil = Array(51).fill(0);
+    for (const r of riwayat) for (const n of r.angka) hasil[n]++;
+    return hasil;
+  }
+  function acak(batas) {
+    const buf = new Uint32Array(1);
+    const limit = 2**32 - (2**32 % batas);
+    do { crypto.getRandomValues(buf); } while (buf[0] >= limit);
+    return buf[0] % batas;
+  }
+  function kocok(data) {
+    const a = [...data];
+    for (let i=a.length-1; i>0; i--) {
+      const j=acak(i+1);
+      [a[i],a[j]]=[a[j],a[i]];
+    }
+    return a;
+  }
+  function fpb(a,b) {
+    while (b) [a,b]=[b,a%b];
+    return a;
+  }
+  function buat(riwayat, biaya, target) {
+    const f = frekuensi(riwayat);
+    const urut = kocok(Array.from({length:50}, (_,i) => i+1)).sort((a,b)=>f[b]-f[a]);
+    // Acak anggota tiap kelompok frekuensi. Pergeseran menyebarkan label ke seluruh set.
+    const label = [];
+    for (let i=0; i<50; i+=10) label.push(...kocok(urut.slice(i,i+10)));
+    const geser = kocok(Array.from({length:50}, (_,i)=>i));
+    let langkah;
+    do { langkah = 1+acak(sisaRuang-1); } while (fpb(langkah,sisaRuang)!==1);
+    return {...biaya, target, label, geser, langkah, awal: acak(sisaRuang), sumber: riwayat.length};
+  }
+  function awalTiket(plan,i) {
+    return pola.map(x=>plan.label[(x+plan.geser[i])%50]).sort((a,b)=>a-b);
+  }
+  // Peringkat kombinasi dalam urutan colexicographic, dimulai dari nol.
+  function peringkat(angka) {
+    return angka.reduce((sum,x,i)=>sum+pilih[x-1][i+1],0);
+  }
+  function dariPeringkat(r) {
+    const a = Array(8);
+    let x = 49;
+    for (let k=8; k>0; k--) {
+      while (pilih[x][k] > r) x--;
+      a[k-1] = x+1;
+      r -= pilih[x][k];
+      x--;
+    }
+    return a;
+  }
+  function pembaca(plan) {
+    const blok = Array.from({length:50},(_,i)=>awalTiket(plan,i));
+    const cadangan = blok.map(peringkat).sort((a,b)=>a-b);
+    return i => {
+      if (!Number.isInteger(i) || i<0 || i>=plan.jumlah) throw Error("Indeks tiket di luar set.");
+      if (i<50) return blok[i];
+      let r = Number((BigInt(i-50)*BigInt(plan.langkah)+BigInt(plan.awal))%BigInt(sisaRuang));
+      // Sisipkan kembali posisi 50 tiket awal yang dikeluarkan dari permutasi.
+      for (const p of cadangan) {
+        if (p>r) break;
+        r++;
+      }
+      return dariPeringkat(r);
+    };
+  }
+  return {total,anggaran,draw,bacaAngka,bacaTeks,frekuensi,buat,pembaca};
+})();
+
+</script>
+<script>
+const Arsip = (() => {
+  "use strict";
+  let db;
+  function buka() {
+    return new Promise((resolve,reject) => {
+      const req = indexedDB.open("ruangdraw-offline", 1);
+      req.onupgradeneeded = () => {
+        const store = req.result.createObjectStore("draw", {keyPath:"id"});
+        req.result.createObjectStore("set");
+        for (const [id,...angka] of RIWAYAT_AWAL) store.add(Mesin.draw(id,angka));
+      };
+      req.onsuccess = () => { db=req.result; db.onversionchange=()=>db.close(); resolve(); };
+      req.onerror = () => reject(req.error);
+    });
+  }
+  function transaksi(nama,mode,kerja) {
+    return new Promise((resolve,reject) => {
+      const tx=db.transaction(nama,mode);
+      let hasil, masalah;
+      tx.oncomplete=()=>resolve(hasil);
+      tx.onabort=()=>reject(masalah || tx.error || Error("Transaksi dibatalkan."));
+      kerja(tx.objectStore(nama), value=>{ hasil=value; }, error=>{ masalah=error; tx.abort(); });
+    });
+  }
+  function semua() {
+    return transaksi("draw","readonly",(store,done)=>{
+      const req=store.getAll();
+      req.onsuccess=()=>done(req.result.reverse());
+    });
+  }
+  function tambah(rows) {
+    return transaksi("draw","readwrite",(store,done,gagal)=>{
+      // Satu transaksi untuk perbandingan dan penulisan, termasuk saat dua tab terbuka.
+      const req=store.getAll();
+      req.onsuccess=()=>{
+        const lama=new Map(req.result.map(r=>[r.id,r.angka.join(",")]));
+        let baru=0;
+        for (const r of rows) {
+          const key=r.angka.join(",");
+          if (lama.has(r.id)) {
+            if (key!==lama.get(r.id)) {
+              gagal(Error("Hasil untuk draw #"+r.id+" berbeda dengan catatan lain. Impor dibatalkan seluruhnya. Periksa sumber data."));
+              return;
+            }
+          } else {
+            store.add(r);
+            lama.set(r.id,key);
+            baru++;
+          }
+        }
+        done(baru);
+      };
+    });
+  }
+  function bacaSet() {
+    return transaksi("set","readonly",(store,done)=>{
+      const req=store.get("terakhir");
+      req.onsuccess=()=>done(req.result);
+    });
+  }
+  function simpanSet(plan) {
+    return transaksi("set","readwrite",store=>store.put(plan,"terakhir"));
+  }
+  return {buka,semua,tambah,bacaSet,simpanSet};
+})();
+
+</script>
+<script>
+(() => {
+  "use strict";
+  const el = id => document.getElementById(id);
+  const fmt = n => n.toLocaleString("id-ID");
+  const ukuran = 50;
+  let riwayat = [], plan, bacaTiket, halaman = 1, tampil = 20;
+  function pesan(id,teks,error=false) {
+    el(id).textContent=teks;
+    el(id).classList.toggle("error",error);
+  }
+  function rute() {
+    const halaman = ["riwayat","referensi"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "generator";
+    for (const id of ["generator","riwayat","referensi"]) {
+      el(id).hidden=id!==halaman;
+      const link=document.querySelector('nav a[href="#'+id+'"]');
+      if (id===halaman) link.setAttribute("aria-current","page");
+      else link.removeAttribute("aria-current");
+    }
+  }
+  function entri(label,angka) {
+    const row=document.createElement("div");
+    row.className="entry";
+    const title=document.createElement("strong");
+    title.textContent=label;
+    const balls=document.createElement("span");
+    balls.className="balls";
+    for (const x of angka) {
+      const ball=document.createElement("span");
+      ball.className="ball";
+      ball.textContent=x;
+      balls.append(ball);
+    }
+    row.append(title,balls);
+    return row;
+  }
+  function ringkasSaldo() {
+    try {
+      const b=Mesin.anggaran(el("saldo").value);
+      el("budget").textContent=fmt(b.jumlah)+" tiket × 100 diamond. Sisa "+fmt(BigInt(b.sisa))+" diamond.";
+    } catch (e) { el("budget").textContent=e.message; }
+  }
+  function unduh(nama,isi,tipe) {
+    const url=URL.createObjectURL(new Blob([isi],{type:tipe}));
+    const a=document.createElement("a");
+    a.href=url; a.download=nama;
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),15000);
+  }
+  function lihatSet() {
+    if (!plan) return;
+    el("empty").hidden=true;
+    el("setbody").hidden=false;
+    el("csv").hidden=false;
+    el("settitle").textContent="Tiket draw #"+plan.target;
+    el("setinfo").textContent=fmt(plan.jumlah)+" tiket · "+fmt(BigInt(plan.saldo))+" diamond · sisa "+fmt(BigInt(plan.sisa))+" · berdasarkan "+fmt(plan.sumber)+" draw.";
+    const pembagi=fmt(Mesin.total);
+    const cakupan=plan.jumlah<=50 ? "7/8 atau 8/8: "+fmt(337*plan.jumlah)+" dari "+pembagi+" hasil." :
+      "Cakupan 7/8 bisa bertumpang tindih setelah tiket ke-50.";
+    el("prob").textContent=cakupan+" Peluang 8/8: "+fmt(plan.jumlah)+" dari "+pembagi+" jika semua hasil sama mungkin.";
+    const max=Math.ceil(plan.jumlah/ukuran);
+    const start=(halaman-1)*ukuran;
+    el("tickets").replaceChildren(...Array.from({length:Math.min(ukuran,plan.jumlah-start)},(_,j)=>entri("T"+fmt(start+j+1),bacaTiket(start+j))));
+    el("pages").hidden=max===1;
+    el("page").value=halaman;
+    el("pagecount").textContent="/ "+fmt(max);
+    el("prev").disabled=halaman<=1;
+    el("next").disabled=halaman>=max;
+    el("csv").textContent=max===1?"Unduh tiket CSV":"Unduh halaman CSV";
+  }
+  function lihatRiwayat() {
+    const query=el("cari").value.trim().replace(/^#/,"");
+    const daftar=riwayat.filter(r=>!query||String(r.id)===query);
+    el("history").replaceChildren(...daftar.slice(0,tampil).map(r=>entri("#"+r.id,r.angka)));
+    if (!daftar.length) el("history").textContent="Nomor draw belum tercatat.";
+    el("more").hidden=tampil>=daftar.length;
+  }
+  async function muatRiwayat() {
+    const tujuanLama=riwayat[0]?.id+1;
+    riwayat=await Arsip.semua();
+    if (!el("target").value || Number(el("target").value)===tujuanLama) el("target").value=riwayat[0].id+1;
+    el("dbcount").textContent=fmt(riwayat.length)+" draw · #"+riwayat.at(-1).id+"–#"+riwayat[0].id;
+    lihatRiwayat();
+    const stats=Mesin.frekuensi(riwayat);
+    el("freq").replaceChildren(...stats.slice(1).map((n,i)=>{
+      const cell=document.createElement("span");
+      cell.textContent=(i+1)+" · "+n+" kali";
+      return cell;
+    }));
+  }
+  function nomor(s) {
+    if (!/^\d+$/.test(s.trim()) || !Number.isSafeInteger(Number(s)) || Number(s)<1)
+      throw Error("Nomor draw harus berupa bilangan bulat positif.");
+    return Number(s);
+  }
+  async function simpan(rows) {
+    const n=await Arsip.tambah(rows);
+    await muatRiwayat();
+    pesan("dbmsg",fmt(n)+" draw ditambahkan. "+fmt(rows.length-n)+" catatan identik dilewati.");
+  }
+  el("buat").onsubmit=async e=>{
+    e.preventDefault();
+    el("generate").disabled=true;
+    try {
+      const biaya=Mesin.anggaran(el("saldo").value);
+      const target=nomor(el("target").value);
+      await muatRiwayat();
+      if (riwayat.some(r=>r.id===target)) throw Error("Hasil draw #"+target+" sudah tercatat. Pilih nomor draw yang akan datang.");
+      const baru=Mesin.buat(riwayat,biaya,target);
+      await Arsip.simpanSet(baru);
+      plan=baru; bacaTiket=Mesin.pembaca(plan); halaman=1;
+      lihatSet();
+      pesan("genmsg",BigInt(biaya.saldo)/100n>BigInt(Mesin.total)?"Seluruh kombinasi unik sudah tercakup. Kelebihan diamond dicatat sebagai sisa.":"Set tiket tersimpan di browser ini.");
+    } catch (e) { pesan("genmsg",e.message,true); }
+    finally { el("generate").disabled=false; }
+  };
+  el("saldo").oninput=ringkasSaldo;
+  el("prev").onclick=()=>{ halaman--; lihatSet(); };
+  el("next").onclick=()=>{ halaman++; lihatSet(); };
+  el("pages").onsubmit=e=>{
+    e.preventDefault();
+    const n=Number(el("page").value);
+    if (!Number.isSafeInteger(n)||n<1||n>Math.ceil(plan.jumlah/ukuran)) {
+      pesan("genmsg","Nomor halaman di luar rentang.",true); return;
+    }
+    halaman=n; lihatSet(); pesan("genmsg","");
+  };
+  el("csv").onclick=()=>{
+    const rows=["draw,tiket,n1,n2,n3,n4,n5,n6,n7,n8"];
+    for (let i=(halaman-1)*ukuran;i<Math.min(halaman*ukuran,plan.jumlah);i++)
+      rows.push([plan.target,i+1,...bacaTiket(i)].join(","));
+    unduh("tiket-"+plan.target+"-hal-"+halaman+".csv",rows.join("\r\n")+"\r\n","text/csv;charset=utf-8");
+  };
+  el("tambah").onsubmit=async e=>{
+    e.preventDefault();
+    el("saveDraw").disabled=true;
+    try {
+      const r=Mesin.draw(nomor(el("drawid").value),Mesin.bacaAngka(el("angka").value));
+      await simpan([r]);
+      el("tambah").reset();
+    } catch (e) { pesan("dbmsg",e.message,true); }
+    finally { el("saveDraw").disabled=false; }
+  };
+  el("impor").onchange=async e=>{
+    const file=e.target.files[0];
+    if (!file) return;
+    try { await simpan(Mesin.bacaTeks(await file.text())); }
+    catch(e) { pesan("dbmsg",e.message,true); }
+    finally { el("impor").value=""; }
+  };
+  el("backup").onclick=async ()=>{
+    try {
+      await muatRiwayat();
+      unduh("riwayat-draw.txt",riwayat.map(r=>"#"+r.id+" | "+r.angka.join(" ")).join("\n")+"\n","text/plain;charset=utf-8");
+    } catch(e) { pesan("dbmsg",e.message,true); }
+  };
+  el("more").onclick=()=>{ tampil+=20; lihatRiwayat(); };
+  el("cari").oninput=()=>{ tampil=20; lihatRiwayat(); };
+  window.addEventListener("hashchange",rute);
+  async function mulai() {
+    rute(); ringkasSaldo();
+    try {
+      await Arsip.buka();
+      await muatRiwayat();
+      plan=await Arsip.bacaSet();
+      if (plan) {
+        bacaTiket=Mesin.pembaca(plan);
+        el("saldo").value=plan.saldo;
+        ringkasSaldo(); lihatSet();
+      }
+      el("generate").disabled=false; el("saveDraw").disabled=false;
+    } catch (e) {
+      el("global").hidden=false;
+      el("global").textContent="Penyimpanan browser gagal dibuka. Buka file RuangDraw.html di Chrome atau Edge dengan profil biasa. "+e.message;
+    }
+  }
+  mulai();
+})();
+
+</script>
+
+
+</body></html>
